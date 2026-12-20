@@ -23,10 +23,7 @@ input,textarea,select{width:100%;padding:10px;border-radius:10px;border:none;mar
 .folderBtn{background:#2a2a44;color:white;border:none;padding:7px 13px;border-radius:20px;cursor:pointer;margin:3px}
 .folderBtn.active{background:#ec4899}
 .editBtn{background:#f59e0b;border:none;color:white;padding:4px 10px;border-radius:10px;cursor:pointer;font-size:12px;margin-left:5px}
-/* ZOOM MODAL */
-#zoomModal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.92);z-index:9999;text-align:center;padding:10px}
-#zoomImg{max-width:100%;max-height:75vh;margin-top:40px;border-radius:12px;transition:.2s}
-.zoomBtn{background:white;border:none;padding:10px 16px;border-radius:20px;cursor:pointer;margin:5px;font-weight:bold}
+.zoomBtn{background:white;border:none;padding:11px 16px;border-radius:20px;cursor:pointer;margin:5px;font-weight:bold}
 #chatBtn{position:fixed;bottom:20px;right:20px;width:55px;height:55px;border-radius:50%;background:#ec4899;font-size:24px;border:none;cursor:pointer;z-index:999}
 #chatBox{display:none;position:fixed;bottom:85px;right:15px;width:300px;max-width:90vw;background:white;color:black;border-radius:15px;overflow:hidden;z-index:999}
 #chatMsgs{height:250px;overflow:auto;padding:10px;font-size:14px}.msg{background:#f1f1f1;padding:8px;border-radius:10px;margin:5px 0}
@@ -64,16 +61,18 @@ input,textarea,select{width:100%;padding:10px;border-radius:10px;border:none;mar
 <div id="video" class="page"><div id="adminVideoBox" style="display:none"><div class="card"><h3>🎬 Video Upload</h3><input type="file" accept="video/*" onchange="addVideo(event)"></div></div><div id="videoList"></div></div>
 <div id="contact" class="page"><div class="card"><h3>📞 যোগাযোগ</h3><input placeholder="তোমাৰ নাম"><input placeholder="WhatsApp Number"><textarea rows="3" placeholder="Message..."></textarea><button class="btn" onclick="alert('Message পঠিওৱা হল! ❤️')">Send</button><p style="margin-top:10px;text-align:center">@manujvenusstudio</p></div></div>
 
-<!-- ZOOM POPUP -->
-<div id="zoomModal">
-<button onclick="closeZoom()" style="position:absolute;top:10px;right:15px;background:red;color:white;border:none;padding:8px 14px;border-radius:50%;font-size:18px">✕</button>
-<img id="zoomImg" src="">
-<br>
+<!-- ZOOM - FIXED, BUTTON TOLOT -->
+<div id="zoomModal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.95);z-index:9999;flex-direction:column">
+<button onclick="closeZoom()" style="align-self:flex-end;background:red;color:white;border:none;padding:10px 16px;border-radius:50%;font-size:18px;margin:10px">✕</button>
+<div style="flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:10px">
+<img id="zoomImg" src="" style="max-width:100%;max-height:100%;border-radius:12px;transition:.2s">
+</div>
+<div style="background:#111;padding:12px 8px 20px;text-align:center;border-top:1px solid #333">
 <button class="zoomBtn" onclick="zoomIn()">🔍 + Zoom In</button>
-<button class="zoomBtn" onclick="zoomOut()">🔍 - Zoom Out</button>
-<br>
+<button class="zoomBtn" onclick="zoomOut()">🔍 - Zoom Out</button><br>
 <a id="downloadBtn" href="" download="manuj-venus-photo.jpg" target="_blank"><button class="zoomBtn" style="background:#ec4899;color:white">⬇️ Download কৰক</button></a>
 <button class="zoomBtn" onclick="sharePhoto()">📤 Share</button>
+</div>
 </div>
 
 <button id="chatBtn" onclick="toggleChat()">💬</button>
@@ -88,7 +87,7 @@ let folders=JSON.parse(localStorage.getItem('mvs_folders')||'["All","Love","Fami
 function toggleMode(){document.body.classList.toggle('light');let l=document.body.classList.contains('light');document.getElementById('modeBtn').innerText=l?'🌙 Night':'☀️ Day';localStorage.setItem('mvs_mode',l?'light':'dark')}
 if(localStorage.getItem('mvs_mode')=='light'){document.body.classList.add('light');document.getElementById('modeBtn').innerText='🌙 Night'}
 function adminAction(){if(isAdmin){if(confirm('Log Out কৰিবা নে?')){isAdmin=false;localStorage.removeItem('mvs_admin');updateAdminUI();}}else{let p=prompt('Admin Password দিয়া:');if(p=='4321'){isAdmin=true;localStorage.setItem('mvs_admin','1');updateAdminUI();alert('Welcome Admin Manuj! ❤️')}else alert('ভুল Password!')}}
-function updateAdminUI(){document.getElementById('adminBtn').innerText=isAdmin?'🚪 Log Out':'🔐 Admin';document.getElementById('adminStatus').innerText=isAdmin?'✅ Admin Login হৈ আছে':'👀 Visitor Mode - চাব পাৰিবা, Upload কৰিব নোৱাৰিবা';document.getElementById('adminStoryBox').style.display=isAdmin?'block':'none';document.getElementById('adminPhotoBox').style.display=isAdmin?'block':'none';document.getElementById('adminVideoBox').style.display=isAdmin?'block':'none';document.querySelectorAll('.editBtn').forEach(b=>b.style.display=isAdmin?'inline-block':'none');render()}
+function updateAdminUI(){document.getElementById('adminBtn').innerText=isAdmin?'🚪 Log Out':'🔐 Admin';document.getElementById('adminStatus').innerText=isAdmin?'✅ Admin Login হৈ আছে':'👀 Visitor Mode';document.getElementById('adminStoryBox').style.display=isAdmin?'block':'none';document.getElementById('adminPhotoBox').style.display=isAdmin?'block':'none';document.getElementById('adminVideoBox').style.display=isAdmin?'block':'none';document.querySelectorAll('.editBtn').forEach(b=>b.style.display=isAdmin?'inline-block':'none');render()}
 function editText(id){if(!isAdmin)return;let el=document.getElementById(id);el.contentEditable=true;el.focus();el.onblur=()=>{el.contentEditable=false;localStorage.setItem('mvs_'+id,el.innerText);alert('Save হৈ গল! ❤️')}}
 ['siteTitle','siteSub','homeTitle','homeDesc'].forEach(id=>{let v=localStorage.getItem('mvs_'+id);if(v)document.getElementById(id).innerText=v});
 function show(id,btn){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');render();showPhotos();renderFolders()}
@@ -102,8 +101,7 @@ function addFolder(){let n=document.getElementById('newFolder').value.trim();if(
 function renderFolders(){let html=folders.map(f=>`<button class="folderBtn ${curFolder==f?'active':''}" onclick="curFolder='${f}';renderFolders();showPhotos()">📁 ${f}</button>`).join('');document.getElementById('folderList').innerHTML=html;document.getElementById('folderListView').innerHTML=html;document.getElementById('photoFolder').innerHTML=folders.filter(f=>f!='All').map(f=>`<option>${f}</option>`).join('')}
 async function uploadImgBB(){let file=document.getElementById('photoFile').files[0];if(!file)return alert('আগতে ফটো Select কৰা!');let folder=document.getElementById('photoFolder').value||'Love';document.getElementById('uploadStatus').innerText="Upload হৈ আছে... ❤️";let form=new FormData();form.append("image",file);try{let res=await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_KEY}`,{method:"POST",body:form});let data=await res.json();let url=data.data.url;let photos=JSON.parse(localStorage.getItem('mvs_photos')||'[]');photos.unshift({url,folder});localStorage.setItem('mvs_photos',JSON.stringify(photos));showPhotos();document.getElementById('uploadStatus').innerText="হৈ গ'ল! ❤️";}catch(e){document.getElementById('uploadStatus').innerText="ভুল হ'ল";}}
 function showPhotos(){let photos=JSON.parse(localStorage.getItem('mvs_photos')||'[]');let f=curFolder=='All'?photos:photos.filter(p=>p.folder==curFolder);document.getElementById('gallery').innerHTML=f.map(p=>`<img src="${p.url||p}" onclick="openZoom('${p.url||p}')">`).join('')||'<p style="text-align:center">এই Folder ত এতিয়াও ফটো নাই</p>'}
-// ZOOM + DOWNLOAD
-function openZoom(url){curPhoto=url;zoomLevel=1;document.getElementById('zoomImg').src=url;document.getElementById('zoomImg').style.transform='scale(1)';document.getElementById('downloadBtn').href=url;document.getElementById('zoomModal').style.display='block'}
+function openZoom(url){curPhoto=url;zoomLevel=1;document.getElementById('zoomImg').src=url;document.getElementById('zoomImg').style.transform='scale(1)';document.getElementById('downloadBtn').href=url;document.getElementById('zoomModal').style.display='flex'}
 function closeZoom(){document.getElementById('zoomModal').style.display='none'}
 function zoomIn(){zoomLevel+=0.3;document.getElementById('zoomImg').style.transform=`scale(${zoomLevel})`}
 function zoomOut(){zoomLevel=Math.max(0.5,zoomLevel-0.3);document.getElementById('zoomImg').style.transform=`scale(${zoomLevel})`}
