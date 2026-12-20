@@ -19,10 +19,14 @@ nav button.active{background:#ec4899}
 input,textarea,select{width:100%;padding:10px;border-radius:10px;border:none;margin:6px 0;background:#2a2a44;color:white}
 .btn{background:#ec4899;color:white;border:none;padding:10px;border-radius:20px;cursor:pointer;width:100%;margin-top:5px}
 .likeBtn{background:#333;padding:6px 12px;border-radius:20px;border:none;color:white;cursor:pointer}
-.gallery{display:grid;grid-template-columns:1fr 1fr;gap:10px}.gallery img{width:100%;height:150px;object-fit:cover;border-radius:12px}
+.gallery{display:grid;grid-template-columns:1fr 1fr;gap:10px}.gallery img{width:100%;height:150px;object-fit:cover;border-radius:12px;cursor:zoom-in}
 .folderBtn{background:#2a2a44;color:white;border:none;padding:7px 13px;border-radius:20px;cursor:pointer;margin:3px}
 .folderBtn.active{background:#ec4899}
 .editBtn{background:#f59e0b;border:none;color:white;padding:4px 10px;border-radius:10px;cursor:pointer;font-size:12px;margin-left:5px}
+/* ZOOM MODAL */
+#zoomModal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.92);z-index:9999;text-align:center;padding:10px}
+#zoomImg{max-width:100%;max-height:75vh;margin-top:40px;border-radius:12px;transition:.2s}
+.zoomBtn{background:white;border:none;padding:10px 16px;border-radius:20px;cursor:pointer;margin:5px;font-weight:bold}
 #chatBtn{position:fixed;bottom:20px;right:20px;width:55px;height:55px;border-radius:50%;background:#ec4899;font-size:24px;border:none;cursor:pointer;z-index:999}
 #chatBox{display:none;position:fixed;bottom:85px;right:15px;width:300px;max-width:90vw;background:white;color:black;border-radius:15px;overflow:hidden;z-index:999}
 #chatMsgs{height:250px;overflow:auto;padding:10px;font-size:14px}.msg{background:#f1f1f1;padding:8px;border-radius:10px;margin:5px 0}
@@ -30,10 +34,9 @@ input,textarea,select{width:100%;padding:10px;border-radius:10px;border:none;mar
 <header>
 <div style="display:flex;justify-content:space-between;align-items:center">
 <button onclick="toggleMode()" style="background:white;border:none;padding:7px 12px;border-radius:20px;cursor:pointer" id="modeBtn">☀️ Day</button>
-<div><h1>✨ <span id="siteTitle" contenteditable="false">Manuj Venus STUDIO</span> ✨</h1><p id="siteSub" contenteditable="false">Story • Photo • Video • Love</p></div>
+<div><h1>✨ <span id="siteTitle">Manuj Venus STUDIO</span> ✨</h1><p id="siteSub">Story • Photo • Video • Love</p></div>
 <button onclick="adminAction()" id="adminBtn" style="background:#f59e0b;border:none;color:white;padding:7px 12px;border-radius:20px;cursor:pointer">🔐 Admin</button>
-</div>
-<p id="adminStatus" style="font-size:12px;margin-top:5px"></p>
+</div><p id="adminStatus" style="font-size:12px;margin-top:5px"></p>
 </header>
 <nav>
 <button class="active" onclick="show('home',this)">🏠 Home</button>
@@ -44,16 +47,16 @@ input,textarea,select{width:100%;padding:10px;border-radius:10px;border:none;mar
 <button onclick="toggleMode()">🌙 Night / ☀️ Day</button>
 </nav>
 
-<div id="home" class="page active"><div class="card"><h2><span id="homeTitle" contenteditable="false">নমস্কাৰ! মই Manuj ❤️</span> <button class="editBtn" onclick="editText('homeTitle')">✏️ Edit</button></h2><p><span id="homeDesc" contenteditable="false">Manuj Venus STUDIO লৈ স্বাগতম।</span> <button class="editBtn" onclick="editText('homeDesc')">✏️ Edit</button></p><input id="search" placeholder="🔍 Story বিচাৰক..." onkeyup="searchStory()"></div><div id="homeStories"></div></div>
+<div id="home" class="page active"><div class="card"><h2><span id="homeTitle">নমস্কাৰ! মই Manuj ❤️</span> <button class="editBtn" onclick="editText('homeTitle')">✏️ Edit</button></h2><p><span id="homeDesc">Manuj Venus STUDIO লৈ স্বাগতম।</span> <button class="editBtn" onclick="editText('homeDesc')">✏️ Edit</button></p><input id="search" placeholder="🔍 Story বিচাৰক..." onkeyup="searchStory()"></div><div id="homeStories"></div></div>
 
-<div id="story" class="page"><div id="adminStoryBox" style="display:none"><div class="card"><h3>✍️ নতুন Story</h3><input id="sTitle" placeholder="Story ৰ নাম"><textarea id="sText" rows="4" placeholder="Story লিখক..."></textarea><button class="btn" onclick="aiWrite()">✨ AI দিয়ে লিখাওক</button><button class="btn" style="background:#7c3aed" onclick="addStory()">📤 Post কৰক</button></div></div><p id="storyNote" style="text-align:center;margin-bottom:10px">Story পঢ়িবলৈ তলত চোৱা ❤️</p><div id="storyList"></div></div>
+<div id="story" class="page"><div id="adminStoryBox" style="display:none"><div class="card"><h3>✍️ নতুন Story</h3><input id="sTitle" placeholder="Story ৰ নাম"><textarea id="sText" rows="4" placeholder="Story লিখক..."></textarea><button class="btn" onclick="aiWrite()">✨ AI দিয়ে লিখাওক</button><button class="btn" style="background:#7c3aed" onclick="addStory()">📤 Post কৰক</button></div></div><div id="storyList"></div></div>
 
 <div id="photo" class="page">
 <div id="adminPhotoBox" style="display:none">
 <div class="card"><h3>📁 Folder বনাওক</h3><div style="display:flex;gap:5px"><input id="newFolder" placeholder="Folder ৰ নাম"><button onclick="addFolder()" style="background:#7c3aed;border:none;color:white;padding:10px 15px;border-radius:10px">+ বনাওক</button></div><div id="folderList"></div></div>
 <div class="card"><h3>🎨 Photo Upload</h3><input type="file" id="photoFile" accept="image/*"><select id="photoFolder"></select><button class="btn" onclick="uploadImgBB()">📤 Upload কৰক</button><p id="uploadStatus"></p></div>
 </div>
-<p style="text-align:center;margin-bottom:10px" id="photoNote">📁 Folder ত Click কৰি ফটো চোৱা</p>
+<p style="text-align:center;margin-bottom:10px">📁 Folder ত Click কৰি ফটো চোৱা - ফটোত Click কৰিলে Zoom হ'ব 🔍</p>
 <div id="folderListView" style="text-align:center;margin-bottom:10px"></div>
 <div class="gallery" id="gallery"></div>
 </div>
@@ -61,32 +64,50 @@ input,textarea,select{width:100%;padding:10px;border-radius:10px;border:none;mar
 <div id="video" class="page"><div id="adminVideoBox" style="display:none"><div class="card"><h3>🎬 Video Upload</h3><input type="file" accept="video/*" onchange="addVideo(event)"></div></div><div id="videoList"></div></div>
 <div id="contact" class="page"><div class="card"><h3>📞 যোগাযোগ</h3><input placeholder="তোমাৰ নাম"><input placeholder="WhatsApp Number"><textarea rows="3" placeholder="Message..."></textarea><button class="btn" onclick="alert('Message পঠিওৱা হল! ❤️')">Send</button><p style="margin-top:10px;text-align:center">@manujvenusstudio</p></div></div>
 
+<!-- ZOOM POPUP -->
+<div id="zoomModal">
+<button onclick="closeZoom()" style="position:absolute;top:10px;right:15px;background:red;color:white;border:none;padding:8px 14px;border-radius:50%;font-size:18px">✕</button>
+<img id="zoomImg" src="">
+<br>
+<button class="zoomBtn" onclick="zoomIn()">🔍 + Zoom In</button>
+<button class="zoomBtn" onclick="zoomOut()">🔍 - Zoom Out</button>
+<br>
+<a id="downloadBtn" href="" download="manuj-venus-photo.jpg" target="_blank"><button class="zoomBtn" style="background:#ec4899;color:white">⬇️ Download কৰক</button></a>
+<button class="zoomBtn" onclick="sharePhoto()">📤 Share</button>
+</div>
+
 <button id="chatBtn" onclick="toggleChat()">💬</button>
 <div id="chatBox"><div style="background:#ec4899;color:white;padding:10px">🤖 Venus AI</div><div id="chatMsgs"><div class="msg">নমস্কাৰ দেহা! কি Story লাগে? ❤️</div></div><div style="display:flex;padding:8px"><input id="chatIn" placeholder="লিখক..."><button onclick="sendChat()" style="background:#ec4899;border:none;color:white;padding:8px 12px;border-radius:10px;margin-left:5px">Send</button></div></div>
 
 <script>
 const IMGBB_KEY="16ea6eb7b35dc0fe486ba02ca2a76db5";
 let isAdmin=localStorage.getItem('mvs_admin')=='1';
-let curFolder="All";
+let curFolder="All"; let zoomLevel=1; let curPhoto="";
 let stories=JSON.parse(localStorage.getItem('mvs_stories')||'[{"t":"প্ৰিয়ংকা আৰু ৰাহুল - College Love","c":"কলেজৰ বাৰাণ্ডাত প্ৰথম দেখা...","like":12}]');
 let folders=JSON.parse(localStorage.getItem('mvs_folders')||'["All","Love","Family","Studio"]');
 function toggleMode(){document.body.classList.toggle('light');let l=document.body.classList.contains('light');document.getElementById('modeBtn').innerText=l?'🌙 Night':'☀️ Day';localStorage.setItem('mvs_mode',l?'light':'dark')}
 if(localStorage.getItem('mvs_mode')=='light'){document.body.classList.add('light');document.getElementById('modeBtn').innerText='🌙 Night'}
-function adminAction(){if(isAdmin){if(confirm('Log Out কৰিবা নে?')){isAdmin=false;localStorage.removeItem('mvs_admin');updateAdminUI();alert('Log Out হৈ গল!')}}else{let p=prompt('Admin Password দিয়া:');if(p=='4321'){isAdmin=true;localStorage.setItem('mvs_admin','1');updateAdminUI();alert('Welcome Admin Manuj! ❤️')}else alert('ভুল Password!')}}
-function updateAdminUI(){document.getElementById('adminBtn').innerText=isAdmin?'🚪 Log Out':'🔐 Admin';document.getElementById('adminStatus').innerText=isAdmin?'✅ Admin Login হৈ আছে - তুমিহে Upload / Edit কৰিব পাৰিবা':'👀 Visitor Mode - চাব পাৰিবা, Upload কৰিব নোৱাৰিবা';document.getElementById('adminStoryBox').style.display=isAdmin?'block':'none';document.getElementById('adminPhotoBox').style.display=isAdmin?'block':'none';document.getElementById('adminVideoBox').style.display=isAdmin?'block':'none';document.querySelectorAll('.editBtn').forEach(b=>b.style.display=isAdmin?'inline-block':'none');render()}
-function editText(id){if(!isAdmin)return alert('কেৱল Admin এ Edit কৰিব পাৰিব!');let el=document.getElementById(id);el.contentEditable=true;el.focus();el.style.background='#333';el.style.padding='3px';el.onblur=()=>{el.contentEditable=false;el.style.background='transparent';localStorage.setItem('mvs_'+id,el.innerText);alert('Save হৈ গল! ❤️')}}
+function adminAction(){if(isAdmin){if(confirm('Log Out কৰিবা নে?')){isAdmin=false;localStorage.removeItem('mvs_admin');updateAdminUI();}}else{let p=prompt('Admin Password দিয়া:');if(p=='4321'){isAdmin=true;localStorage.setItem('mvs_admin','1');updateAdminUI();alert('Welcome Admin Manuj! ❤️')}else alert('ভুল Password!')}}
+function updateAdminUI(){document.getElementById('adminBtn').innerText=isAdmin?'🚪 Log Out':'🔐 Admin';document.getElementById('adminStatus').innerText=isAdmin?'✅ Admin Login হৈ আছে':'👀 Visitor Mode - চাব পাৰিবা, Upload কৰিব নোৱাৰিবা';document.getElementById('adminStoryBox').style.display=isAdmin?'block':'none';document.getElementById('adminPhotoBox').style.display=isAdmin?'block':'none';document.getElementById('adminVideoBox').style.display=isAdmin?'block':'none';document.querySelectorAll('.editBtn').forEach(b=>b.style.display=isAdmin?'inline-block':'none');render()}
+function editText(id){if(!isAdmin)return;let el=document.getElementById(id);el.contentEditable=true;el.focus();el.onblur=()=>{el.contentEditable=false;localStorage.setItem('mvs_'+id,el.innerText);alert('Save হৈ গল! ❤️')}}
 ['siteTitle','siteSub','homeTitle','homeDesc'].forEach(id=>{let v=localStorage.getItem('mvs_'+id);if(v)document.getElementById(id).innerText=v});
 function show(id,btn){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');render();showPhotos();renderFolders()}
-function render(){let h='';stories.forEach((s,i)=>{h+=`<div class="card"><h3>${s.t}</h3><p>${s.c}</p><button class="likeBtn" onclick="like(${i})">❤️ ${s.like}</button> <button class="likeBtn">💬 Comment</button> ${isAdmin?`<button class="likeBtn" style="background:red" onclick="delStory(${i})">🗑️ Delete</button>`:''}</div>`});document.getElementById('storyList').innerHTML=h;document.getElementById('homeStories').innerHTML=h}
-function delStory(i){if(confirm('Delete কৰিবা নে?')){stories.splice(i,1);localStorage.setItem('mvs_stories',JSON.stringify(stories));render()}}
+function render(){let h='';stories.forEach((s,i)=>{h+=`<div class="card"><h3>${s.t}</h3><p>${s.c}</p><button class="likeBtn" onclick="like(${i})">❤️ ${s.like}</button> ${isAdmin?`<button class="likeBtn" style="background:red" onclick="delStory(${i})">🗑️ Delete</button>`:''}</div>`});document.getElementById('storyList').innerHTML=h;document.getElementById('homeStories').innerHTML=h}
+function delStory(i){stories.splice(i,1);localStorage.setItem('mvs_stories',JSON.stringify(stories));render()}
 function addStory(){let t=document.getElementById('sTitle').value,c=document.getElementById('sText').value;if(!t||!c)return alert('নাম আৰু Story লিখা');stories.unshift({t,c,like:0});localStorage.setItem('mvs_stories',JSON.stringify(stories));render();alert('Post হৈ গল! ❤️')}
 function like(i){stories[i].like++;localStorage.setItem('mvs_stories',JSON.stringify(stories));render()}
 function searchStory(){let q=document.getElementById('search').value.toLowerCase();let f=stories.filter(s=>s.t.toLowerCase().includes(q));let h='';f.forEach(s=>h+=`<div class="card"><h3>${s.t}</h3><p>${s.c}</p></div>`);document.getElementById('homeStories').innerHTML=h||'<p>পোৱা নগল</p>'}
 function aiWrite(){let t=document.getElementById('sTitle').value||'মৰমৰ কাহিনী';document.getElementById('sText').value=`${t} - এদিন কলেজৰ বাৰাণ্ডাত...`;alert('AI এ লিখি দিলে! ✨')}
-function addFolder(){let n=document.getElementById('newFolder').value.trim();if(!n)return alert('Folder ৰ নাম লিখা');if(!folders.includes(n))folders.push(n);localStorage.setItem('mvs_folders',JSON.stringify(folders));document.getElementById('newFolder').value='';renderFolders();alert('Folder বনাই দিলোঁ: '+n)}
+function addFolder(){let n=document.getElementById('newFolder').value.trim();if(!n)return;if(!folders.includes(n))folders.push(n);localStorage.setItem('mvs_folders',JSON.stringify(folders));document.getElementById('newFolder').value='';renderFolders()}
 function renderFolders(){let html=folders.map(f=>`<button class="folderBtn ${curFolder==f?'active':''}" onclick="curFolder='${f}';renderFolders();showPhotos()">📁 ${f}</button>`).join('');document.getElementById('folderList').innerHTML=html;document.getElementById('folderListView').innerHTML=html;document.getElementById('photoFolder').innerHTML=folders.filter(f=>f!='All').map(f=>`<option>${f}</option>`).join('')}
 async function uploadImgBB(){let file=document.getElementById('photoFile').files[0];if(!file)return alert('আগতে ফটো Select কৰা!');let folder=document.getElementById('photoFolder').value||'Love';document.getElementById('uploadStatus').innerText="Upload হৈ আছে... ❤️";let form=new FormData();form.append("image",file);try{let res=await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_KEY}`,{method:"POST",body:form});let data=await res.json();let url=data.data.url;let photos=JSON.parse(localStorage.getItem('mvs_photos')||'[]');photos.unshift({url,folder});localStorage.setItem('mvs_photos',JSON.stringify(photos));showPhotos();document.getElementById('uploadStatus').innerText="হৈ গ'ল! ❤️";}catch(e){document.getElementById('uploadStatus').innerText="ভুল হ'ল";}}
-function showPhotos(){let photos=JSON.parse(localStorage.getItem('mvs_photos')||'[]');let f=curFolder=='All'?photos:photos.filter(p=>p.folder==curFolder);document.getElementById('gallery').innerHTML=f.map(p=>`<img src="${p.url||p}">`).join('')||'<p style="text-align:center">এই Folder ত এতিয়াও ফটো নাই</p>'}
+function showPhotos(){let photos=JSON.parse(localStorage.getItem('mvs_photos')||'[]');let f=curFolder=='All'?photos:photos.filter(p=>p.folder==curFolder);document.getElementById('gallery').innerHTML=f.map(p=>`<img src="${p.url||p}" onclick="openZoom('${p.url||p}')">`).join('')||'<p style="text-align:center">এই Folder ত এতিয়াও ফটো নাই</p>'}
+// ZOOM + DOWNLOAD
+function openZoom(url){curPhoto=url;zoomLevel=1;document.getElementById('zoomImg').src=url;document.getElementById('zoomImg').style.transform='scale(1)';document.getElementById('downloadBtn').href=url;document.getElementById('zoomModal').style.display='block'}
+function closeZoom(){document.getElementById('zoomModal').style.display='none'}
+function zoomIn(){zoomLevel+=0.3;document.getElementById('zoomImg').style.transform=`scale(${zoomLevel})`}
+function zoomOut(){zoomLevel=Math.max(0.5,zoomLevel-0.3);document.getElementById('zoomImg').style.transform=`scale(${zoomLevel})`}
+function sharePhoto(){if(navigator.share){navigator.share({title:'Manuj Venus STUDIO',url:curPhoto})}else{prompt('Link Copy কৰা:',curPhoto)}}
 function addVideo(e){let u=URL.createObjectURL(e.target.files[0]);document.getElementById('videoList').innerHTML+=`<div class="card"><video src="${u}" controls></video></div>`}
 function toggleChat(){let b=document.getElementById('chatBox');b.style.display=b.style.display=='block'?'none':'block'}
 function sendChat(){let v=document.getElementById('chatIn').value;if(!v)return;document.getElementById('chatMsgs').innerHTML+=`<div class="msg"><b>তুমি:</b> ${v}</div><div class="msg"><b>Venus AI:</b> বহুত ধুনীয়া! ${v} ৰ Story লিখি দিম ❤️</div>`;document.getElementById('chatIn').value=''}
