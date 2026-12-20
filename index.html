@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="as">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manuj Venus STUDIO</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}body{background:#0f0f1a;color:white}
+header{background:linear-gradient(90deg,#7c3aed,#ec4899);padding:15px;text-align:center;position:sticky;top:0;z-index:99}
+nav{display:flex;justify-content:center;gap:8px;background:#1a1a2e;padding:10px;flex-wrap:wrap}
+nav button{background:#2a2a44;color:white;border:none;padding:8px 14px;border-radius:20px;cursor:pointer}
+nav button.active{background:#ec4899}
+.page{display:none;padding:15px;max-width:800px;margin:auto}.page.active{display:block}
+.card{background:#1e1e35;padding:15px;border-radius:15px;margin-bottom:15px}
+.card img,.card video{width:100%;border-radius:10px;margin:8px 0}
+input,textarea{width:100%;padding:10px;border-radius:10px;border:none;margin:6px 0;background:#2a2a44;color:white}
+.btn{background:#ec4899;color:white;border:none;padding:10px;border-radius:20px;cursor:pointer;width:100%;margin-top:5px}
+.likeBtn{background:#333;padding:6px 12px;border-radius:20px;border:none;color:white;cursor:pointer}
+.gallery{display:grid;grid-template-columns:1fr 1fr;gap:10px}.gallery img{width:100%;height:150px;object-fit:cover;border-radius:12px}
+#chatBtn{position:fixed;bottom:20px;right:20px;width:55px;height:55px;border-radius:50%;background:#ec4899;font-size:24px;border:none;cursor:pointer;z-index:999}
+#chatBox{display:none;position:fixed;bottom:85px;right:15px;width:300px;max-width:90vw;background:white;color:black;border-radius:15px;overflow:hidden;z-index:999}
+#chatMsgs{height:250px;overflow:auto;padding:10px;font-size:14px}.msg{background:#f1f1f1;padding:8px;border-radius:10px;margin:5px 0}
+</style></head><body>
+<header><h1>✨ Manuj Venus STUDIO ✨</h1><p>Story • Photo • Video • Love</p></header>
+<nav>
+<button class="active" onclick="show('home',this)">🏠 Home</button>
+<button onclick="show('story',this)">📖 Story</button>
+<button onclick="show('photo',this)">🎨 Photo</button>
+<button onclick="show('video',this)">🎬 Video</button>
+<button onclick="show('contact',this)">📞 Contact</button>
+<button onclick="adminLogin()" style="background:#f59e0b">🔐 Admin</button>
+</nav>
+<div id="home" class="page active"><div class="card"><h2>নমস্কাৰ! মই Manuj ❤️</h2><p>Manuj Venus STUDIO লৈ স্বাগতম।</p><input id="search" placeholder="🔍 Story বিচাৰক..." onkeyup="searchStory()"></div><div id="homeStories"></div></div>
+<div id="story" class="page"><div class="card"><h3>✍️ নতুন Story</h3><input id="sTitle" placeholder="Story ৰ নাম"><textarea id="sText" rows="4" placeholder="Story লিখক..."></textarea><button class="btn" onclick="aiWrite()">✨ AI দিয়ে লিখাওক</button><button class="btn" style="background:#7c3aed" onclick="addStory()">📤 Post কৰক</button></div><div id="storyList"></div></div>
+<div id="photo" class="page"><div class="card"><h3>🎨 Photo Gallery</h3><input type="file" accept="image/*" onchange="addPhoto(event)"></div><div class="gallery" id="gallery"></div></div>
+<div id="video" class="page"><div class="card"><h3>🎬 Video / Reels</h3><input type="file" accept="video/*" onchange="addVideo(event)"></div><div id="videoList"></div></div>
+<div id="contact" class="page"><div class="card"><h3>📞 যোগাযোগ</h3><input placeholder="তোমাৰ নাম"><input placeholder="WhatsApp Number"><textarea rows="3" placeholder="Message..."></textarea><button class="btn" onclick="alert('Message পঠিওৱা হল! ❤️')">Send</button><p style="margin-top:10px;text-align:center">@manujvenusstudio</p></div></div>
+<button id="chatBtn" onclick="toggleChat()">💬</button>
+<div id="chatBox"><div style="background:#ec4899;color:white;padding:10px">🤖 Venus AI</div><div id="chatMsgs"><div class="msg">নমস্কাৰ দেহা! কি Story লাগে? ❤️</div></div><div style="display:flex;padding:8px"><input id="chatIn" placeholder="লিখক..."><button onclick="sendChat()" style="background:#ec4899;border:none;color:white;padding:8px 12px;border-radius:10px;margin-left:5px">Send</button></div></div>
+<script>
+let isAdmin=false;
+let stories=JSON.parse(localStorage.getItem('mvs_stories')||'[{"t":"প্ৰিয়ংকা আৰু ৰাহুল - College Love","c":"কলেজৰ বাৰাণ্ডাত প্ৰথম দেখা...","like":12}]');
+function adminLogin(){let p=prompt('Admin Password দিয়া:');if(p=='4321'){isAdmin=true;alert('Welcome Admin Manuj! ❤️');render()}else{alert('ভুল Password!')}}
+function show(id,btn){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');render()}
+function render(){let h='';stories.forEach((s,i)=>{h+=`<div class="card"><h3>${s.t}</h3><p>${s.c}</p><button class="likeBtn" onclick="like(${i})">❤️ ${s.like}</button> <button class="likeBtn" onclick="alert('Comment লিখক')">💬 Comment</button> ${isAdmin?`<button class="likeBtn" style="background:red" onclick="delStory(${i})">🗑️ Delete</button>`:''}</div>`});document.getElementById('storyList').innerHTML=h;document.getElementById('homeStories').innerHTML=h}
+function delStory(i){if(confirm('Delete কৰিবা নে?')){stories.splice(i,1);localStorage.setItem('mvs_stories',JSON.stringify(stories));render()}}
+function addStory(){let t=document.getElementById('sTitle').value,c=document.getElementById('sText').value;if(!t||!c)return alert('নাম আৰু Story লিখা');stories.unshift({t,c,like:0});localStorage.setItem('mvs_stories',JSON.stringify(stories));render();alert('Post হৈ গল! ❤️')}
+function like(i){stories[i].like++;localStorage.setItem('mvs_stories',JSON.stringify(stories));render()}
+function searchStory(){let q=document.getElementById('search').value.toLowerCase();let f=stories.filter(s=>s.t.toLowerCase().includes(q));let h='';f.forEach(s=>h+=`<div class="card"><h3>${s.t}</h3><p>${s.c}</p></div>`);document.getElementById('homeStories').innerHTML=h||'<p>পোৱা নগল</p>'}
+function aiWrite(){let t=document.getElementById('sTitle').value||'মৰমৰ কাহিনী';document.getElementById('sText').value=`${t} - এদিন কলেজৰ বাৰাণ্ডাত... তেওঁলোকৰ চকুত চকু পৰিল, আৰু তেতিয়াৰ পৰাই এটা ধুনীয়া কাহিনী আৰম্ভ হল।`;alert('AI এ লিখি দিলে! ✨')}
+function addPhoto(e){let r=new FileReader();r.onload=()=>{document.getElementById('gallery').innerHTML+=`<img src="${r.result}">`};r.readAsDataURL(e.target.files[0])}
+function addVideo(e){let u=URL.createObjectURL(e.target.files[0]);document.getElementById('videoList').innerHTML+=`<div class="card"><video src="${u}" controls></video></div>`}
+function toggleChat(){let b=document.getElementById('chatBox');b.style.display=b.style.display=='block'?'none':'block'}
+function sendChat(){let v=document.getElementById('chatIn').value;if(!v)return;document.getElementById('chatMsgs').innerHTML+=`<div class="msg"><b>তুমি:</b> ${v}</div><div class="msg"><b>Venus AI:</b> বহুত ধুনীয়া! তোমাৰ বাবে ${v} ৰ Story লিখি দিম ❤️</div>`;document.getElementById('chatIn').value=''}
+render();
+</script></body></html>
